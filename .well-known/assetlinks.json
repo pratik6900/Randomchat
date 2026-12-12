@@ -1,0 +1,8 @@
+[{
+  "relation": ["delegate_permission/common.handle_all_urls"],
+  "target": {
+    "namespace": "android_app",
+    "package_name": "dev.workers.pratiksharma786610.broken_tree_5858.twa",
+    "sha256_cert_fingerprints": ["69:5D:5C:EC:48:E4:88:A6:3B:AF:20:84:EF:40:3C:A8:73:BC:AC:F8:A9:97:B8:D1:C1:C9:58:03:FE:15:14:81"]
+  }
+}]
