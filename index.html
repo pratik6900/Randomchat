@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#07060f">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="mobile-web-app-capable" content="yes">
+<title>Anonymous Talk</title>
+<style>
+:root{--bg:#0f1115;--card:#1a1d24;--me:#6c5ce7;--them:#2a2f3a;--tx:#f2f3f5;--mut:#8b919d}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--tx);font:16px system-ui,sans-serif}
+.screen{height:100%;display:flex;flex-direction:column}
+button{border:0;border-radius:12px;padding:12px 16px;background:var(--me);color:#fff;font-size:15px}
+input{border:0;border-radius:12px;padding:12px;background:var(--them);color:var(--tx);font-size:16px;width:100%}
+[hidden]{display:none!important}
+#login{justify-content:center;padding:24px;gap:14px;max-width:420px;margin:0 auto}
+#login h1{margin:0;font-size:26px}
+#login p{margin:0;color:var(--mut);font-size:14px}
+.row{display:flex;gap:10px}
+.row button{flex:1;background:var(--them)}
+.row button.on{background:var(--me)}
+#err{color:#ff7675;font-size:14px;min-height:18px}
+header{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;background:var(--card)}
+#st,#peer{font-size:13px;color:var(--mut)}
+#log{flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:8px}
+.m{max-width:78%;padding:9px 13px;border-radius:16px;word-wrap:break-word}
+.me{align-self:flex-end;background:var(--me)}
+.them{align-self:flex-start;background:var(--them)}
+.sys{align-self:center;color:var(--mut);font-size:13px;text-align:center;background:none}
+.stk{font-size:56px;background:none;padding:0}
+.media{padding:4px}
+.pic{display:block;max-width:100%;border-radius:12px}
+audio{max-width:220px;height:40px}
+#bar,#in{display:flex;gap:8px;padding:10px;background:var(--card);align-items:center}
+#go{flex:1}
+#next,#demo{background:var(--them)}
+#in button{padding:10px 12px;background:var(--them);font-size:18px}
+#send{background:var(--me)!important}
+#mic.rec{background:#d63031;animation:p 1s infinite}
+@keyframes p{50%{opacity:.5}}
+#stk{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;padding:8px;background:var(--card);font-size:30px;text-align:center}
+#stk span{padding:6px;cursor:pointer}
+#in input{min-width:0;flex:1}
+#vcall{position:fixed;inset:0;background:#000;z-index:5;display:flex;flex-direction:column}
+#vids{flex:1;position:relative;min-height:0}
+#remote{width:100%;height:100%;object-fit:cover}
+#local{position:absolute;right:12px;top:calc(12px + env(safe-area-inset-top,0px));width:28%;max-width:160px;border-radius:12px;transform:scaleX(-1)}
+#vst{position:absolute;left:12px;top:calc(12px + env(safe-area-inset-top,0px));font-size:14px;background:#0009;padding:6px 10px;border-radius:8px}
+.ctl{display:flex;gap:8px;padding:12px 12px calc(12px + env(safe-area-inset-bottom,0px));justify-content:center;background:var(--card)}
+.ctl button{background:var(--them)}
+.ctl .red,#ring .red{background:#d63031}
+#ring{display:flex;gap:8px;align-items:center;padding:10px;background:var(--card)}
+#ring span{flex:1}
+/* premium */
+:root{--bg:#07060f;--card:#ffffff0d;--me:#7c5cff;--them:#ffffff14}
+body{font-family:Outfit,system-ui,sans-serif;background:var(--bg);overflow:hidden}
+.screen{position:relative;z-index:1}
+.orb{position:fixed;width:75vmax;height:75vmax;border-radius:50%;pointer-events:none;background:radial-gradient(circle,#7c5cff66,#0000 65%);top:-30vmax;left:-25vmax;animation:drift 12s ease-in-out infinite alternate}
+.orb.b{background:radial-gradient(circle,#ff4d8d55,#0000 65%);top:auto;left:auto;bottom:-35vmax;right:-30vmax;animation-duration:16s}
+@keyframes drift{to{transform:translate(12vmax,9vmax) scale(1.15)}}
+#login{text-align:center;overflow-y:auto}
+#login h1{font-size:38px;line-height:1.12;font-weight:800;background:linear-gradient(100deg,#fff 30%,#b7a4ff,#ff7aab,#fff 80%);background-size:250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 5s linear infinite}
+@keyframes shine{to{background-position:-250% 0}}
+.logo{width:96px;height:96px;margin:0 auto 8px;border-radius:28px;box-shadow:0 0 50px #7c5cffaa;animation:float 3.5s ease-in-out infinite}
+@keyframes float{50%{transform:translateY(-9px)}}
+button{font-family:inherit;font-weight:600;transition:transform .12s}
+button:active{transform:scale(.94)}
+button:focus-visible,input:focus-visible{outline:2px solid #b7a4ff;outline-offset:2px}
+input{font-family:inherit;background:var(--them);border:1px solid #ffffff1a}
+#start,#go,#send,.row button.on{background:linear-gradient(120deg,#7c5cff,#ff4d8d)!important;box-shadow:0 6px 24px #7c5cff66}
+#start,#go{padding:15px;font-size:17px;border-radius:16px}
+header,#bar,#in,#stk{backdrop-filter:blur(18px);border-color:#ffffff14}
+header{border-bottom:1px solid #ffffff14}
+.me{background:linear-gradient(135deg,#7c5cff,#b14fe0)}
+.them{border:1px solid #ffffff14}
+.m{animation:pop .28s cubic-bezier(.2,1.4,.4,1)}
+@keyframes pop{from{opacity:0;transform:translateY(12px) scale(.9)}}
+#chat:has(#next:not([hidden])):has(#in[hidden]) #log::after{content:"";align-self:center;margin:50px;width:110px;height:110px;flex:none;border-radius:50%;background:radial-gradient(circle,#ff4d8d 12%,#7c5cff44 13%,#0000 70%);animation:radar 1.4s ease-out infinite}
+@keyframes radar{from{box-shadow:0 0 0 0 #7c5cffaa}to{box-shadow:0 0 0 48px #7c5cff00}}
+#splash{position:fixed;inset:0;z-index:20;background:var(--bg);display:grid;place-content:center;pointer-events:none;animation:bye .6s 1.4s forwards}
+#splash img{animation:zoom 1.1s cubic-bezier(.2,1.5,.4,1),float 3.5s 1.1s infinite}
+@keyframes zoom{from{opacity:0;transform:scale(.3) rotate(-25deg)}}
+@keyframes bye{to{opacity:0;visibility:hidden;transform:scale(1.15)}}
+@media(prefers-reduced-motion:reduce){*{animation-duration:.01s!important;animation-iteration-count:1!important}}
+</style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;800&display=swap">
+</head>
+<body>
+<div id="splash"><img class="logo" src="icon-192.png" alt=""></div>
+<div class="orb"></div><div class="orb b"></div>
+
+<div id="login" class="screen">
+  <img class="logo" src="icon-192.png" alt="">
+  <h1>Talk with strangers, being anonymous</h1>
+  <p>No names, no profiles. 18+ only.</p>
+  <div class="row"><button id="gM">Male</button><button id="gF">Female</button></div>
+  <input id="age" type="number" inputmode="numeric" min="18" max="99" placeholder="Your age">
+  <div id="err"></div>
+  <button id="start">Continue</button>
+</div>
+
+<div id="chat" class="screen" hidden>
+  <header><b>Anonymous Talk</b><span id="peer"></span><span id="st">offline</span></header>
+  <div id="log"></div>
+  <div id="ring" hidden><span>📹 Incoming video call</span><button id="acc">Accept</button><button id="dec" class="red">Decline</button></div>
+  <div id="stk" hidden></div>
+  <div id="in" hidden>
+    <button id="pic">📷</button>
+    <button id="mic">🎤</button>
+    <button id="emo">😊</button>
+    <input id="msg" placeholder="Type a message..." autocomplete="off">
+    <button id="vid" aria-label="Video call">📹</button>
+    <button id="send">➤</button>
+  </div>
+  <div id="bar"><button id="go">Start talking</button><button id="demo">Preview features</button><button id="next" hidden>Next ⏭</button></div>
+  <input id="file" type="file" accept="image/*" hidden>
+</div>
+
+<div id="vcall" hidden>
+  <div id="vids"><video id="remote" autoplay playsinline></video><video id="local" autoplay playsinline muted></video><div id="vst"></div></div>
+  <div class="ctl"><button id="vmute">Mute</button><button id="vcam">Camera off</button><button id="vrep">Report</button><button id="vend" class="red">End call</button></div>
+</div>
+
+<script type="module">
+// Paste your Firebase web app config here
+const cfg = {
+  apiKey: "AIzaSyDCvhNHKUENOeYZn0I-9hc6Q7CnvPoOzgc",
+  authDomain: "chill-pill-1ac07.firebaseapp.com",
+  projectId: "chill-pill-1ac07",
+  storageBucket: "chill-pill-1ac07.firebasestorage.app",
+  messagingSenderId: "522446354574",
+  appId: "1:522446354574:web:9afbbfe7ac564f934171df"
+};
+
+const $ = id => document.getElementById(id);
+let db, doc, setDoc, deleteDoc, collection, addDoc, query, where, orderBy, onSnapshot, serverTimestamp;
+const STICKERS = ["😂","😍","😭","😎","🥰","😡","👍","👎","🔥","💯","🎉","❤️","🙏","😴","🤔","🤝","👋","💔","🤣","😘"];
+let uid, me = null, state = "idle", chatId, unsubs = [], hb, findT, rec, recT, chunks = [], gender = "";
+try{ me = JSON.parse(localStorage.getItem("rc_profile")); }catch(e){}
+
+const V = "https://www.gstatic.com/firebasejs/10.12.2/";
+const ready = (async () => {
+  window.fbStep = "loading firebase-app";
+  const A = await import(V + "firebase-app.js");
+  window.fbStep = "loading firestore";
+  const C = await import(V + "firebase-firestore.js");
+  ({doc, setDoc, deleteDoc, collection, addDoc, query, where, orderBy, onSnapshot, serverTimestamp} = C);
+  window.fbStep = "starting database";
+  const app = A.initializeApp(cfg);
+  db = C.initializeFirestore(app, {experimentalAutoDetectLongPolling: true});
+  let id = null;
+  try{ id = sessionStorage.getItem("rc_uid"); }catch(e){}
+  if(!id){
+    id = "u" + Math.random().toString(36).slice(2) + Date.now().toString(36);
+    try{ sessionStorage.setItem("rc_uid", id); }catch(e){}
+  }
+  uid = id;
+})().catch(e => {
+  window.fbErr = String((e && (e.code || e.message)) || e);
+  $("err").textContent = "Could not connect to Firebase (" + window.fbErr + ")";
+});
+
+// ---------- login ----------
+function pick(g){ gender = g; $("gM").classList.toggle("on", g === "Male"); $("gF").classList.toggle("on", g === "Female"); }
+$("gM").onclick = () => pick("Male");
+$("gF").onclick = () => pick("Female");
+$("start").onclick = async () => {
+  const a = parseInt($("age").value, 10);
+  if(!gender) return $("err").textContent = "Please select your gender.";
+  if(!(a >= 18)) return $("err").textContent = "You must be 18 or older to use this app.";
+  if(a > 99) return $("err").textContent = "Please enter a valid age.";
+  if(cfg.apiKey.startsWith("YOUR")) return $("err").textContent = "Firebase is not set up yet. Paste your Firebase config into the cfg line in this file.";
+  $("err").textContent = "Connecting...";
+  await Promise.race([ready, new Promise(r => setTimeout(r, 8000))]);
+  if(!uid) return $("err").textContent = "Could not connect to Firebase (" + (window.fbErr || "timeout at " + window.fbStep) + ")";
+  $("err").textContent = "";
+  me = {g: gender, a};
+  try{ localStorage.setItem("rc_profile", JSON.stringify(me)); }catch(e){}
+  showChat();
+};
+function showChat(){
+  $("login").hidden = true; $("chat").hidden = false;
+  ui("idle"); sys("Tap \"Start talking\" to meet someone new.");
+}
+if(me && me.g && me.a >= 18){ gender = me.g; ready.then(() => uid && showChat()); }
+
+// ---------- helpers ----------
+function scroll(){ $("log").scrollTop = 1e9; }
+function sys(t){ const d = document.createElement("div"); d.className = "m sys"; d.textContent = t; $("log").appendChild(d); scroll(); }
+function ui(s){
+  state = s;
+  $("st").textContent = {idle:"ready", waiting:"searching...", chat:"connected 🟢"}[s];
+  if(s !== "chat") $("peer").textContent = "";
+  $("go").hidden = s !== "idle";
+  $("demo").hidden = s !== "idle";
+  $("next").hidden = s === "idle";
+  $("in").hidden = s !== "chat";
+  if(s !== "chat") $("stk").hidden = true;
+}
+function clear(){ endCall(false); unsubs.forEach(f => f()); unsubs = []; clearInterval(hb); clearTimeout(findT); }
+function readB(b){ return new Promise(r => { const f = new FileReader(); f.onload = () => r(f.result); f.readAsDataURL(b); }); }
+
+function render(m){
+  const d = document.createElement("div");
+  d.className = "m " + (m.u === uid ? "me" : "them");
+  if(m.k === "img" && /^data:image\/jpeg;base64,/.test(m.d)){
+    const i = new Image(); i.src = m.d; i.className = "pic"; d.classList.add("media"); d.appendChild(i);
+  }else if(m.k === "audio" && /^data:audio\//.test(m.d)){
+    const a = document.createElement("audio"); a.controls = true; a.src = m.d; d.appendChild(a);
+  }else if(m.k === "sticker"){
+    d.textContent = String(m.t).slice(0, 8); d.classList.add("stk");
+  }else d.textContent = String(m.t || "");
+  $("log").appendChild(d); scroll();
+}
+const put = (k, f) => chatId === "demo" ? Promise.resolve(render({u: uid, k, ...f})) : addDoc(collection(db, "chats", chatId, "messages"), {u: uid, k, ...f, at: serverTimestamp()});
+
+// ---------- matching ----------
+async function find(){
+  clear(); ui("waiting"); chatId = null;
+  $("log").innerHTML = ""; sys("Looking for a stranger...");
+  const mine = doc(db, "queue", uid);
+  const ping = () => setDoc(mine, {uid, g: me.g, a: me.a, ts: serverTimestamp()});
+  const ok = await Promise.race([
+    ping().then(() => true).catch(e => { window.fbErr = e.code || e.message; return false; }),
+    new Promise(r => setTimeout(() => r(false), 10000))
+  ]);
+  if(!ok){ ui("idle"); return sys("Cannot reach the database (" + (window.fbErr || "timeout") + "). Check Firestore is created in test mode."); }
+  hb = setInterval(ping, 20000);
+  findT = setTimeout(noUser, 20000); // give up after 20 seconds
+
+  unsubs.push(onSnapshot(query(collection(db, "queue"), orderBy("ts")), async s => {
+    const docs = s.docs.filter(d => Date.now() - d.data({serverTimestamps: "estimate"}).ts.toMillis() < 60000);
+    const ids = docs.map(d => d.id), i = ids.indexOf(uid);
+    if(i < 0 || i % 2 || !ids[i + 1]) return;
+    const o = docs[i + 1].data(), other = ids[i + 1];
+    await setDoc(doc(db, "chats", uid + "_" + other), {
+      members: [uid, other], at: serverTimestamp(),
+      info: {[uid]: {g: me.g, a: me.a}, [other]: {g: o.g, a: o.a}}
+    });
+    deleteDoc(doc(db, "queue", uid)); deleteDoc(doc(db, "queue", other));
+  }));
+
+  unsubs.push(onSnapshot(query(collection(db, "chats"), where("members", "array-contains", uid)), s =>
+    s.docChanges().forEach(c => {
+      if(c.type !== "added" || state !== "waiting") return;
+      const at = c.doc.data({serverTimestamps: "estimate"}).at;
+      if(Date.now() - at.toMillis() > 30000) return;
+      start(c.doc.id);
+    })));
+}
+
+function noUser(){
+  if(state !== "waiting") return;
+  clear(); deleteDoc(doc(db, "queue", uid)).catch(() => {});
+  ui("idle");
+  sys("No user found right now. Tap \"Start talking\" to try again, or tap \"Preview features\" to try photos, voice and stickers.");
+}
+
+function demoMode(){
+  clear(); chatId = "demo"; ui("chat");
+  $("peer").textContent = "Demo";
+  $("log").innerHTML = "";
+  sys("Demo mode: nobody is on the other side. Messages stay on your device.");
+}
+
+function start(id){
+  clear(); chatId = id; ui("chat");
+  $("log").innerHTML = ""; sys("You are connected to a stranger. Say hi! 👋");
+  unsubs.push(onSnapshot(query(collection(db, "chats", id, "messages"), orderBy("at")), s =>
+    s.docChanges().forEach(c => { if(c.type === "added") render(c.doc.data()); })));
+  unsubs.push(onSnapshot(query(collection(db, "chats", id, "signal"), orderBy("at")), s =>
+    s.docChanges().forEach(c => { if(c.type === "added") onSignal(c.doc.data()); })));
+  unsubs.push(onSnapshot(doc(db, "chats", id), d => {
+    if(!d.exists()){
+      if(state === "chat"){ clear(); ui("idle"); sys("The stranger has left the chat."); }
+      return;
+    }
+    const x = d.data(), p = (x.info || {})[(x.members || []).find(m => m !== uid)];
+    if(p) $("peer").textContent = p.g + ", " + p.a;
+  }));
+}
+
+async function next(){
+  const id = chatId;
+  if(rec) rec.stop();
+  clear();
+  if(id && id !== "demo") await deleteDoc(doc(db, "chats", id)).catch(() => {});
+  await deleteDoc(doc(db, "queue", uid)).catch(() => {});
+  find();
+}
+
+// ---------- video call (WebRTC, signalled through Firestore) ----------
+// For calls that fail on mobile data, add a TURN server to this list.
+const ICE = [{urls: "stun:stun.l.google.com:19302"}];
+let pc, local, callId, offer, ice = [];
+const signal = (type, d, c = callId) => addDoc(collection(db, "chats", chatId, "signal"), {u: uid, c, type, d: d || null, at: serverTimestamp()});
+
+async function setupPeer(){
+  local = await navigator.mediaDevices.getUserMedia({audio: true, video: {facingMode: "user"}});
+  pc = new RTCPeerConnection({iceServers: ICE});
+  local.getTracks().forEach(t => pc.addTrack(t, local));
+  $("local").srcObject = local;
+  pc.onicecandidate = e => { if(e.candidate && callId) signal("ice", JSON.stringify(e.candidate)); };
+  pc.ontrack = e => { $("remote").srcObject = e.streams[0]; };
+  pc.onconnectionstatechange = () => {
+    if(!pc) return;
+    if(pc.connectionState === "connected") $("vst").textContent = "Connected";
+    if(pc.connectionState === "failed"){ endCall(true); sys("Video call could not connect on this network."); }
+  };
+  $("vcall").hidden = false; $("vmute").textContent = "Mute"; $("vcam").textContent = "Camera off";
+}
+function endCall(tell){
+  if(tell && callId && chatId && chatId !== "demo") signal("end").catch(() => {});
+  if(pc){ pc.onconnectionstatechange = null; pc.close(); pc = null; }
+  if(local){ local.getTracks().forEach(t => t.stop()); local = null; }
+  callId = offer = null; ice = [];
+  $("remote").srcObject = $("local").srcObject = null;
+  $("vcall").hidden = $("ring").hidden = true;
+}
+const addIce = () => { if(pc && pc.remoteDescription) ice.splice(0).forEach(c => pc.addIceCandidate(c).catch(() => {})); };
+
+async function startCall(){
+  if(chatId === "demo") return sys("Video call needs a real stranger. It does not work in demo mode.");
+  if(callId) return;
+  callId = uid + Date.now(); $("vst").textContent = "Calling...";
+  try{
+    await setupPeer();
+    await pc.setLocalDescription(await pc.createOffer());
+    await signal("offer", JSON.stringify(pc.localDescription));
+  }catch(e){ endCall(false); sys("Could not start video. Allow camera and microphone."); }
+}
+$("acc").onclick = async () => {
+  $("ring").hidden = true; $("vst").textContent = "Connecting...";
+  try{
+    await setupPeer();
+    await pc.setRemoteDescription(offer); addIce();
+    await pc.setLocalDescription(await pc.createAnswer());
+    await signal("answer", JSON.stringify(pc.localDescription));
+  }catch(e){ endCall(true); sys("Could not join the call. Allow camera and microphone."); }
+};
+async function onSignal(m){
+  if(m.u === uid) return;
+  if(m.type === "offer"){
+    if(callId && !pc) return;
+    if(callId){ if(m.c < callId) return; endCall(false); }
+    callId = m.c; offer = JSON.parse(m.d); $("ring").hidden = false;
+    return;
+  }
+  if(m.c !== callId) return;
+  if(m.type === "answer" && pc){ await pc.setRemoteDescription(JSON.parse(m.d)); addIce(); }
+  else if(m.type === "ice"){ ice.push(JSON.parse(m.d)); addIce(); }
+  else if(m.type === "end"){ endCall(false); sys("Video call ended."); }
+}
+$("vid").onclick = startCall;
+$("dec").onclick = () => endCall(true);
+$("vend").onclick = () => { endCall(true); sys("Video call ended."); };
+$("vmute").onclick = () => { const t = local && local.getAudioTracks()[0]; if(t){ t.enabled = !t.enabled; $("vmute").textContent = t.enabled ? "Mute" : "Unmute"; } };
+$("vcam").onclick = () => { const t = local && local.getVideoTracks()[0]; if(t){ t.enabled = !t.enabled; $("vcam").textContent = t.enabled ? "Camera off" : "Camera on"; } };
+$("vrep").onclick = async () => {
+  const id = chatId;
+  endCall(true);
+  await addDoc(collection(db, "reports"), {by: uid, chat: id, at: serverTimestamp()}).catch(() => {});
+  next();
+};
+
+// ---------- sending ----------
+async function sendText(){
+  const t = $("msg").value.trim();
+  if(!t || !chatId) return;
+  $("msg").value = "";
+  put("text", {t: t.slice(0, 500)});
+}
+
+$("pic").onclick = () => $("file").click();
+$("file").onchange = e => {
+  const f = e.target.files[0]; e.target.value = "";
+  if(!f || !chatId) return;
+  const url = URL.createObjectURL(f), im = new Image();
+  im.onload = () => {
+    const s = Math.min(1, 800 / Math.max(im.width, im.height)), c = document.createElement("canvas");
+    c.width = Math.round(im.width * s); c.height = Math.round(im.height * s);
+    c.getContext("2d").drawImage(im, 0, 0, c.width, c.height);
+    URL.revokeObjectURL(url);
+    const d = c.toDataURL("image/jpeg", 0.6);
+    if(d.length > 900000) return sys("That photo is too large.");
+    put("img", {d});
+  };
+  im.onerror = () => sys("Could not read that image.");
+  im.src = url;
+};
+
+$("mic").onclick = async () => {
+  if(rec){ rec.stop(); return; }
+  let st;
+  try{ st = await navigator.mediaDevices.getUserMedia({audio: true}); }
+  catch(e){ return sys("Microphone access was denied."); }
+  const mt = MediaRecorder.isTypeSupported("audio/webm;codecs=opus") ? "audio/webm;codecs=opus" : "audio/mp4";
+  const r = rec = new MediaRecorder(st, {mimeType: mt, audioBitsPerSecond: 24000});
+  chunks = [];
+  r.ondataavailable = e => chunks.push(e.data);
+  r.onstop = async () => {
+    clearTimeout(recT); st.getTracks().forEach(t => t.stop());
+    $("mic").classList.remove("rec"); rec = null;
+    if(!chatId) return;
+    const d = await readB(new Blob(chunks, {type: mt.split(";")[0]}));
+    if(d.length > 900000) return sys("Voice message is too long.");
+    put("audio", {d});
+  };
+  r.start(); $("mic").classList.add("rec");
+  recT = setTimeout(() => rec && rec.stop(), 30000); // max 30 seconds
+};
+
+$("emo").onclick = () => { $("stk").hidden = !$("stk").hidden; };
+STICKERS.forEach(s => {
+  const el = document.createElement("span"); el.textContent = s;
+  el.onclick = () => { if(chatId){ put("sticker", {t: s}); $("stk").hidden = true; } };
+  $("stk").appendChild(el);
+});
+
+$("go").onclick = find;
+$("demo").onclick = demoMode;
+$("next").onclick = next;
+$("send").onclick = sendText;
+$("msg").onkeydown = e => { if(e.key === "Enter") sendText(); };
+window.addEventListener("pagehide", () => { if(uid) deleteDoc(doc(db, "queue", uid)); });
+</script>
+<script>if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));}</script>
+</body>
+</html>
